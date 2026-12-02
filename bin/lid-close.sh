@@ -27,8 +27,13 @@ fi
 # PrepareForSleep) so the lock stays off the critical path before a suspend.
 # "Do nothing" opts out of that lock; the clamshell reconcile still runs so a
 # docked close keeps driving the external display.
-if [[ "$action" != "ignore" ]] && omarchy-hw-laptop-closed && ! omarchy-hw-external-monitors; then
-  omarchy-system-lock >/dev/null 2>&1 || true
+if omarchy-hw-laptop-closed && ! omarchy-hw-external-monitors; then
+  if [[ "$action" != "ignore" ]]; then
+    omarchy-system-lock >/dev/null 2>&1 || true
+  else
+    # Without the lock nothing blanks the panel, so turn it off here; lid-open.sh turns it back on.
+    hyprctl dispatch "hl.dsp.dpms({ action = \"off\", monitor = \"$(omarchy-hyprland-monitor-laptop)\" })" >/dev/null 2>&1 || true
+  fi
 fi
 
 omarchy-hyprland-monitor-clamshell

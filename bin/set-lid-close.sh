@@ -24,6 +24,7 @@ plugin_dir="$(cd "$(dirname "$0")/.." && pwd)"
 # plugin_dir is a fixed install path with no quotes or spaces, so it can be
 # embedded verbatim inside a single-quoted shell string below.
 handler="$plugin_dir/bin/lid-close.sh"
+open_handler="$plugin_dir/bin/lid-open.sh"
 
 if [[ "$battery_action" == "ignore" || "$ac_action" == "ignore" ]]; then
   content=$(cat <<EOF
@@ -31,6 +32,8 @@ if [[ "$battery_action" == "ignore" || "$ac_action" == "ignore" ]]; then
 for _, switch in ipairs({ "Lid Switch", "Apple SMC power/lid events" }) do
   hl.unbind("switch:on:" .. switch)
   hl.bind("switch:on:" .. switch, hl.dsp.exec_cmd("bash '$handler'"), { locked = true })
+  hl.unbind("switch:off:" .. switch)
+  hl.bind("switch:off:" .. switch, hl.dsp.exec_cmd("bash '$open_handler'"), { locked = true })
 end
 EOF
 )
